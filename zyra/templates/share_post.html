@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="share-post-container">
+    <h2>Share Post</h2>
+    <p>Sharing: {{ post.content|default:"(media post)" }}</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <label for="receiver">Select user:</label>
+        <select name="receiver" id="receiver" required>
+            <option value="">--Select a user--</option>
+            {% for u in users %}
+                <option value="{{ u.id }}">{{ u.email }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Send</button>
+    </form>
+</div>
+{% endblock %}

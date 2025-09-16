@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/chat.css' %}">
+
+
+<div class="chat-content">
+
+    <!-- Chat Header -->
+   <!-- Chat Header -->
+<header class="chat-header">
+    Chat with: 
+    {% for user in conversation.participants.all %}
+        {% if user != request.user %}
+            <a href="{% url 'profile' user.email|urlencode %}" class="chat-user-link">
+                {{ user.email }}
+            </a>
+        {% endif %}
+    {% endfor %}
+</header>
+
+
+
+    <!-- Messages List -->
+    <div class="messages-list" id="messages">
+        {% for message in messages %}
+            <div class="message {% if message.sender == request.user %}sent{% else %}received{% endif %}">
+
+                {% if message.post %}
+                    <!-- Shared Post -->
+                    <a href="{% url 'post_detail' message.post.id %}" class="shared-post-link">
+                        <div class="shared-post">
+                            <p><strong>{{ message.sender.username }} shared a post:</strong></p>
+                            
+                            {% if message.post.media %}
+                                {% if message.post.media.url|lower|slice:"-4:" == ".mp4" %}
+                                    🎬 Video Post
+                                {% else %}
+                                    <img src="{{ message.post.media.url }}" alt="Shared post" width="150">
+                                {% endif %}
+                            {% endif %}
+                            
+                            <p>{{ message.post.content|default:"(media post)"|truncatechars:50 }}</p>
+                        </div>
+                    </a>
+                {% else %}
+                    <!-- Normal Text Message -->
+                    <p>{{ message.content }}</p>
+                {% endif %}
+
+                <span class="timestamp">{{ message.timestamp|date:"H:i" }}</span>
+            </div>
+        {% empty %}
+            <p class="no-messages">No messages yet. Say hi 👋</p>
+        {% endfor %}
+    </div>
+
+    <!-- Message Input Form -->
+    <form method="post" class="message-form">
+        {% csrf_token %}
+        <textarea name="text" placeholder="Type a message..." required></textarea>
+        <button type="submit">Send</button>
+    </form>
+
+</div>
+
+<!-- Auto-scroll script -->
+<script>
+    const messagesDiv = document.getElementById("messages");
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+</script>
+
+{% endblock %}

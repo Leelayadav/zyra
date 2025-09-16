@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="post-upload">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="media">Upload photo/video</label>
+            <input type="file" id="media" name="media" accept="image/*,video/*" required>
+        </div>
+        <div id="file-preview-container">
+            <img id="img-preview" alt="Image Preview">
+            <video id="video-preview" controls></video>
+        </div>
+        <div class="form-group">
+            <label for="caption">Caption</label>
+            <textarea id="content" name="content" placeholder="Write a caption" required></textarea>
+        </div>
+        <button type="submit" class="post-btn">Post</button>
+    </form>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const mediaInput = document.getElementById('media');
+        const imagePreview = document.getElementById('img-preview');
+        const videoPreview = document.getElementById('video-preview');
+        // Corrected ID to match HTML
+        const previewContainer = document.getElementById('file-preview-container');
+
+        imagePreview.style.display = 'none';
+        videoPreview.style.display = 'none';
+        previewContainer.style.display = 'none';
+
+        mediaInput.addEventListener('change', function(event) {
+            // Corrected typo from .file to .files
+            const file = event.target.files[0];
+
+            if (file) {
+                const fileType = file.type;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewContainer.style.display = 'block';
+                    if (fileType.startsWith('image/')) {
+                        imagePreview.src = e.target.result;
+                        imagePreview.style.display = 'block';
+                        videoPreview.style.display = 'none';
+                    } else if (fileType.startsWith('video/')) {
+                        videoPreview.src = e.target.result;
+                        videoPreview.style.display = 'block';
+                        imagePreview.style.display = 'none';
+                    }
+                }
+                reader.readAsDataURL(file);
+            } else {
+                // Corrected logic to hide the container when no file is selected
+                previewContainer.style.display = 'none';
+                imagePreview.src = '#';
+                videoPreview.src = '#';
+            }
+        });
+    });
+</script>
+{% endblock %}

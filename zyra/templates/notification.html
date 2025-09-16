@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="notifications">
+    <h2>Notifications ({{ notifications.count }})</h2>
+    <ul>
+        {% for n in notifications %}
+            <li class="{% if not n.is_read %}unread{% endif %}">
+                {% if n.notification_type == 'like' %}
+                    <strong>{{ n.actor.username }}</strong> liked 
+                    <a href="{% url 'post_detail' n.post.id %}">your post</a>
+                {% elif n.notification_type == 'reply' %}
+                    <strong>{{ n.actor.username }}</strong> replied to 
+                    <a href="{% url 'post_detail' n.post.id %}">your post</a>
+                {% elif n.notification_type == 'mention' %}
+                    <strong>{{ n.actor.username }}</strong> mentioned you in a 
+                    <a href="{% url 'post_detail' n.post.id %}">post</a>
+                {% elif n.notification_type == 'follow' %}
+                    <strong>{{ n.actor.username }}</strong> started following you
+                {% endif %}
+                <span class="time">{{ n.timestamp|timesince }} ago</span>
+            </li>
+        {% empty %}
+            <p>No notifications yet!</p>
+        {% endfor %}
+    </ul>
+</div>
+
+
+
+{% endblock %}

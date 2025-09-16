@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="chat-container">
+  <div class="conversations-sidebar">
+    <h2>Messages</h2>
+
+    {% if conversations %}
+      <ul class="conversations-list">
+        {% for conversation in conversations %}
+          <li class="conversation-item">
+            <a href="{% url 'conversation_detail' conversation.id %}">
+              <div class="user-info">
+                <div class="avatar-wrapper">
+                  {% if conversation.other_user.profile.profile_pic %}
+                    <img src="{{ conversation.other_user.profile.profile_pic.url }}" alt="{{ conversation.other_user.email }}">
+                  {% else %}
+                    <img src="{% static 'images/default_avatar.png' %}" alt="{{ conversation.other_user.email }}">
+                  {% endif %}
+
+                  {% if conversation.unread_count > 0 %}
+                    <span class="not">{{ conversation.unread_count }}</span>
+                  {% endif %}
+                </div>
+
+                <div class="details">
+                  <span class="username">{{ conversation.other_user.email }}</span>
+                </div>
+              </div>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No conversations yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

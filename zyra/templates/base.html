@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body bgcolor="#2c3e50">
+    <nav class="navbar">
+        <div class="logo">
+            <img src="{% static 'images/logo.png' %}" alt="Logo">
+        </div>
+    </nav>
+    <section>
+        <div class="slidebar">
+            <a href="{% url 'home' %}" class="nav-item"><i class="fa-solid fa-house"></i> Home</a>
+            <a href="{% url 'explore' %}" class="nav-item"><i class="fas fa-search"></i> Explore</a>
+            <a href="{% url 'post' %}" class="nav-item"><i class="fa-solid fa-bars"></i> Post</a>
+            <a href="{% url 'notification' %}" class="nav-item">
+                <i class="fa-solid fa-bell"></i> Notification
+                {% if unread_count > 0 %}
+                    <span class="badge">{{ unread_count }}</span>
+                {% endif %}
+            </a>
+            <a href="{% url 'inbox' %}" class="nav-item">
+                <i class="fa-solid fa-envelope"></i> Messages
+                {% if unread_messages_count > 0 %}
+                    <span class="badge">{{ unread_messages_count }}</span>
+                {% endif %}
+            </a>
+            <a href="{% url 'my_profile' %}" class="nav-item"><i class="fa-solid fa-user"></i> Profile</a>
+            <a href="{% url 'logout' %}" class="nav-item"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </div>
+    </section>
+    {% block content %}
+    {% endblock %}
+</body>
+</html>

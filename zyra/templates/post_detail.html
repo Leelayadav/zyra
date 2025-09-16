@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="post-detail-container">
+    <div class="post-detail-box">
+
+        <!-- Author -->
+        <div class="author">
+            <b>Posted by:</b> {{ post.user.username }}
+        </div>
+
+        <!-- Title -->
+        {% if post.title %}
+            <h2>{{ post.title }}</h2>
+        {% endif %}
+
+        <!-- Content -->
+        <p>{{ post.content }}</p>
+
+        <!-- Media (image/video) -->
+        {% if post.media %}
+            {% if post.media.url|lower|slice:"-4:" == ".mp4" %}
+                <video controls width="400">
+                    <source src="{{ post.media.url }}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            {% else %}
+                <a href="{{ post.media.url }}" target="_blank">
+                    <img src="{{ post.media.url }}" alt="Post media" width="400">
+                </a>
+            {% endif %}
+        {% endif %}
+
+        <!-- Actions -->
+        <div class="post-detail-actions">
+            <form method="post" action="{% url 'like_post' post.id %}">
+                {% csrf_token %}
+                {% if user in post.likes.all %}
+                    <button type="submit">💔 Unlike</button>
+                {% else %}
+                    <button type="submit">❤️ Like</button>
+                {% endif %}
+            </form>
+
+            <a href="{% url 'add_comment' post.id %}">💬 Comment</a>
+            <a href="{% url 'share_post' post.id %}">🔗 Share</a>
+        </div>
+
+        <!-- Stats -->
+        <div class="post-stats">
+            👍 {{ post.likes.count }} Likes |
+            💬 {{ post.comments.count }} Comments
+        </div>
+
+        <!-- Comments Section -->
+        <div class="comments-section">
+            <h3>Comments:</h3>
+            {% for comment in post.comments.all %}
+                <p><b>{{ comment.user.username }}</b>: {{ comment.text }}</p>
+            {% empty %}
+                <p>No comments yet.</p>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

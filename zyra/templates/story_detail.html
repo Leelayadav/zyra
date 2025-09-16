@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="story-detail">
+    <div class="story-box">
+        {% with story.media.url as media_url %}
+            {% if media_url|lower|slice:"-4:" == ".mp4" %}
+                <video controls autoplay muted>
+                    <source src="{{ media_url }}" type="video/mp4">
+                </video>
+            {% else %}
+                <img src="{{ media_url }}" alt="story">
+            {% endif %}
+        {% endwith %}
+
+        <p><strong>@{{ story.user.username }}</strong></p>
+        <small>{{ story.created_at|date:"M d, Y H:i" }}</small>
+    </div>
+
+    {% if story.user == request.user %}
+        <form method="POST" action="{% url 'delete_story' story.id %}">
+            {% csrf_token %}
+            <button type="submit">Delete Story</button>
+        </form>
+    {% endif %}
+</section>
+{% endblock %}

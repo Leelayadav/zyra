@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="explore-container">
+  <form method="GET" action="{% url 'explore' %}">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search users or posts...">
+    <button type="submit">Search</button>
+  </form>
+
+  {% if user_results %}
+    <h3>Users</h3>
+    <ul>
+      {% for user in user_results %}
+        <li><a href="{% url 'profile' user.email %}">@{{ user.email }}</a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if post_results %}
+    <h3>Posts</h3>
+    <ul>
+      {% for post in post_results %}
+        <li>
+          <p>{{ post.content }}</p>
+          {% if post.media %}
+            <div>
+              <img src="{{ post.media.url }}" alt="media" style="max-width:200px; border-radius:10px;">
+            </div>
+          {% endif %}
+          <small>— by {{ post.user.email }}</small> | ❤️ {{ post.total_likes }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if not user_results and not post_results %}
+    {% if query %}
+      <p>No results found.</p>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

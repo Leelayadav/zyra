@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<!-- ================= STORY UPLOAD ================= -->
+<section class="story-upload">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="file" name="media" multiple>
+        <button type="submit" name="story_submit">Add Story</button>
+    </form>
+</section>
+
+<!-- ================= STORIES SECTION ================= -->
+<section class="stories">
+    {% for story in stories %}
+        <div class="story">
+            <a href="{% url 'story_detail' story.id %}">
+                {% with story.media.url as media_url %}
+                    {% if media_url|lower|slice:"-4:" == ".mp4" %}
+                        <video class="story-video" muted autoplay loop playsinline>
+                            <source src="{{ media_url }}" type="video/mp4">
+                        </video>
+                    {% else %}
+                        <img src="{{ media_url }}" alt="story" class="story-img">
+                    {% endif %}
+                {% endwith %}
+            </a>
+            <p>{{ story.user.email }}</p>
+
+            {% if story.user == request.user %}
+                <form method="POST" action="{% url 'delete_story' story.id %}">
+                    {% csrf_token %}
+                    <button type="submit">Delete</button>
+                </form>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>No stories yet</p>
+    {% endfor %}
+</section>
+
+<!-- ================= FEED SECTION ================= -->
+<section class="feed">
+    {% for post in posts %}
+        <div class="tweet-box">
+
+            <!-- User -->
+            <h4><a href="{% url 'profile' post.user.email %}">@{{ post.user.email }}</a></h4>
+
+            <!-- ================= SHARED POST ================= -->
+            {% if post.shared_from %}
+                <p><i>{{ post.user.email }} shared:</i></p>
+                <div class="shared-post">
+                    <h5>@{{ post.shared_from.user.email }}</h5>
+
+                    {% if post.shared_from.content %}
+                        <p>{{ post.shared_from.content }}</p>
+                    {% endif %}
+
+                    {% if post.shared_from.media %}
+                        {% with post.shared_from.media.url as media_url %}
+                            {% if media_url|lower|slice:"-4:" == ".mp4" %}
+                                <video controls>
+                                    <source src="{{ media_url }}" type="video/mp4">
+                                </video>
+                            {% else %}
+                                <img src="{{ media_url }}" alt="post">
+                            {% endif %}
+                        {% endwith %}
+                    {% endif %}
+
+                    <small>{{ post.shared_from.created_at|date:"M d, Y H:i" }}</small>
+                </div>
+
+            <!-- ================= ORIGINAL POST ================= -->
+            {% else %}
+                {% if post.content %}
+                    <p>{{ post.content }}</p>
+                {% endif %}
+
+                {% if post.media %}
+                    {% with post.media.url as media_url %}
+                        {% if media_url|lower|slice:"-4:" == ".mp4" %}
+                            <video controls>
+                                <source src="{{ media_url }}" type="video/mp4">
+                            </video>
+                        {% else %}
+                            <img src="{{ media_url }}" alt="post">
+                        {% endif %}
+                    {% endwith %}
+                {% endif %}
+            {% endif %}
+
+            <!-- Timestamp -->
+            <small>{{ post.created_at|date:"M d, Y H:i" }}</small>
+
+            <!-- Likes -->
+            <form action="{% url 'like_post' post.id %}" method="POST">
+                {% csrf_token %}
+                <button type="submit">
+                    {% if user in post.likes.all %}
+                        ❤️
+                    {% else %}
+                        🤍
+                    {% endif %}
+                </button>
+                <span>{{ post.total_likes }} likes</span>
+            </form>
+
+            <!-- Comments -->
+            <div class="comments">
+                {% for comment in post.comments.all %}
+                    <p><b>{{ comment.user.email }}</b>: {{ comment.content }}</p>
+                {% empty %}
+                    <p>No comments yet.</p>
+                {% endfor %}
+            </div>
+
+            <!-- Add comment -->
+            <form action="{% url 'add_comment' post.id %}" method="POST">
+                {% csrf_token %}
+                <input type="text" name="content" placeholder="Add a comment..." required>
+                <button type="submit">Comment</button>
+            </form>
+
+            <!-- Share -->
+            <form action="{% url 'share_post' post.id %}" method="POST">
+                {% csrf_token %}
+                <button type="submit">Share</button>
+            </form>
+
+        </div>
+    {% empty %}
+        <p>No posts yet</p>
+    {% endfor %}
+</section>
+
+{% endblock %}
